@@ -40,7 +40,8 @@
     if (!el) return;
     e.preventDefault();
     closeMenu();
-    if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.4 });
+    const navH = el.id === 'inicio' ? 0 : document.getElementById('nav').offsetHeight - 6;
+    if (lenis) lenis.scrollTo(el, { offset: -navH, duration: 1.4 });
     else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     history.replaceState(null, '', id);
   }));

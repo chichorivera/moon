@@ -317,7 +317,9 @@ main,footer{position:relative;z-index:1}
 .band__head{margin-bottom:2rem}
 /* cada integrante mide más que la pantalla: al llegar arriba queda quieto (--hold) antes de que suba el siguiente */
 .member{--hold:70svh;position:sticky;top:0;height:calc(100svh + var(--hold));overflow:hidden;background:#000}
-.member:last-child{--hold:0px}
+.member:last-of-type{--hold:0px}
+/* Tincho queda quieto un momento (30% de pantalla de scroll, cerca de medio segundo) antes de seguir: este espacio vacío alarga la lista para que su foto siga anclada mientras pasa */
+.band__pause{height:30svh}
 .member__img{position:absolute;left:0;right:0;top:0;height:100svh}
 .member__img img{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
 .member::after{content:"";position:absolute;left:0;right:0;top:0;height:100svh;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%),linear-gradient(90deg,rgba(0,0,0,.6),transparent 60%);pointer-events:none}

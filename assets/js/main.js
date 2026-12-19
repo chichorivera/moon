@@ -212,9 +212,9 @@
     ScrollTrigger.matchMedia({
       '(min-width: 861px)': () => {
         const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        // al anclarse, Animals 50 años queda quieto un momento (unos 60% de pantalla de scroll,
-        // cerca de 1 segundo de gesto) antes de que empiece el recorrido horizontal
-        const hold = () => window.innerHeight * .6;
+        // al anclarse, Animals 50 años queda quieto un momento (unos 30% de pantalla de scroll,
+        // cerca de medio segundo de gesto) antes de que empiece el recorrido horizontal
+        const hold = () => window.innerHeight * .3;
         const tween = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: { trigger: '.past', pin: '.past__pin', start: 'top top', end: () => '+=' + (dist() + hold()), scrub: .6, invalidateOnRefresh: true },

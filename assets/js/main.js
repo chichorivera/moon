@@ -5,6 +5,20 @@
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
+  /* ---------- la banda aparece en un orden distinto en cada visita ----------
+     Se baraja antes de crear las animaciones. La pausa del final (.band__pause)
+     queda siempre al último, así que el integrante que cierre la lista es el que espera. */
+  const bandList = document.querySelector('.band__list');
+  if (bandList) {
+    const members = [...bandList.querySelectorAll('.member')];
+    for (let i = members.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [members[i], members[j]] = [members[j], members[i]];
+    }
+    const pause = bandList.querySelector('.band__pause');
+    members.forEach((m) => bandList.insertBefore(m, pause));
+  }
+
   /* ---------- la página siempre abre en el hero ----------
      Los celulares recuerdan dónde quedaste y, si el enlace trae #seccion, saltan ahí.
      Al cargar se borra el #, se ignora la posición recordada y se vuelve arriba. */

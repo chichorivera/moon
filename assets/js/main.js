@@ -5,6 +5,15 @@
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
+  /* ---------- la página siempre abre en el hero ----------
+     Los celulares recuerdan dónde quedaste y, si el enlace trae #seccion, saltan ahí.
+     Al cargar se borra el #, se ignora la posición recordada y se vuelve arriba. */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  window.addEventListener('load', () => { if (window.scrollY > 0 && !document.documentElement.dataset.moved) window.scrollTo(0, 0); });
+  ['wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, () => { document.documentElement.dataset.moved = '1'; }, { once: true, passive: true }));
+
   /* ---------- luz tenue que sigue al cursor ---------- */
   let raf = 0;
   window.addEventListener('pointermove', (e) => {
@@ -43,7 +52,6 @@
     const navH = el.id === 'inicio' ? 0 : document.getElementById('nav').offsetHeight - 6;
     if (lenis) lenis.scrollTo(el, { offset: -navH, duration: 1.4 });
     else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    history.replaceState(null, '', id);
   }));
 
   /* ---------- navegación ---------- */

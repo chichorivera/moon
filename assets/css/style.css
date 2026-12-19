@@ -76,9 +76,13 @@ main,footer{position:relative;z-index:1}
 .nav__name{display:flex;flex-direction:column;line-height:1.05}
 .nav__name small{font-family:var(--f);font-weight:500;font-size:.62rem;letter-spacing:.12em;color:var(--humo);margin-top:.22rem;white-space:nowrap}
 .nav__links{display:flex;align-items:center;gap:clamp(1rem,2vw,2rem);margin-left:auto}
-.nav__links a:not(.btn){text-decoration:none;font-size:var(--t-0);color:var(--humo);transition:color .25s}
+.nav__links a:not(.btn){white-space:nowrap;text-decoration:none;font-size:var(--t-0);color:var(--humo);transition:color .25s}
 .nav__links a:not(.btn):hover,.nav__links a[aria-current]{color:var(--luz)}
 .nav__links a[aria-current]{text-decoration:underline;text-decoration-color:var(--ambar);text-decoration-thickness:2px;text-underline-offset:.5em}
+.nav__social{list-style:none;margin:0;padding:0 0 0 clamp(.6rem,1.2vw,1rem);display:flex;gap:.15rem;border-left:1px solid var(--linea)}
+.nav__social a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--humo);transition:color .25s,background .25s}
+.nav__social a:hover,.nav__social a:focus-visible{color:var(--luz);background:rgba(255,255,255,.08)}
+.nav__social svg{width:18px;height:18px}
 .sound{background:none;border:1px solid var(--linea);border-radius:999px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;margin-left:clamp(.75rem,1.5vw,1.25rem);transition:border-color .3s}
 .sound:hover{border-color:var(--luz)}
 .sound__bars{display:flex;align-items:flex-end;gap:3px;height:16px}
@@ -94,11 +98,14 @@ main,footer{position:relative;z-index:1}
 .nav__toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(4px) rotate(45deg)}
 .nav__toggle[aria-expanded="true"] span:nth-child(2){transform:translateY(-4px) rotate(-45deg)}
 
-@media (max-width:960px){
+@media (max-width:1180px){
   .nav__toggle{display:block}
   .nav__links{position:fixed;inset:0;flex-direction:column;justify-content:center;gap:1.5rem;background:#000;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
   .nav__links a:not(.btn){font-family:var(--f-display);font-size:var(--t-2);font-weight:600;color:var(--luz)}
   .nav.is-open .nav__links{opacity:1;visibility:visible}
+  .nav__social{border-left:0;padding:1.25rem 0 0;gap:.75rem}
+  .nav__social a{width:48px;height:48px;border:1px solid var(--linea);color:var(--luz)}
+  .nav__social svg{width:22px;height:22px}
   .nav.is-open{transform:none}
   .nav__toggle,.nav__brand,.sound{z-index:2}
   .nav__toggle{margin-left:.5rem}
@@ -167,7 +174,7 @@ main,footer{position:relative;z-index:1}
 .moog__mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1.4rem clamp(.6rem,1.4vw,1.2rem) .4rem;border-top:1px solid rgba(236,232,223,.55)}
 .moog__title{position:absolute;top:-.6em;left:50%;transform:translateX(-50%);padding:0 .6em;background:#121212;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
 .moog__mod--scope{flex:1 1 auto;min-width:180px}
-.synth__scope{width:100%;height:96px;border-radius:6px;background:radial-gradient(ellipse at 50% 50%,#10130c,#030402 80%);box-shadow:inset 0 0 0 1px #000,inset 0 0 18px rgba(0,0,0,.9),0 0 0 4px #1d1d1d,0 0 0 5px #2c2c2c}
+.synth__scope{width:100%;height:67px;border-radius:6px;background:radial-gradient(ellipse at 50% 50%,#0b0d14,#030407 80%);box-shadow:inset 0 0 0 1px #000,inset 0 0 18px rgba(0,0,0,.9),0 0 0 4px #1d1d1d,0 0 0 5px #2c2c2c}
 .moog__switches{display:flex;gap:clamp(.9rem,1.6vw,1.4rem)}
 
 /* perilla: faldón estriado que gira con el valor, tapa negra con línea blanca y escala 0–10 */

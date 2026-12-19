@@ -63,7 +63,7 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   // marcar en el menú la sección que se está viendo
-  const links = [...nav.querySelectorAll('.nav__links a:not(.btn)')];
+  const links = [...nav.querySelectorAll('.nav__links a[href^="#"]:not(.btn)')];
   const secs = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const spy = new IntersectionObserver((ens) => ens.forEach((en) => {
     if (!en.isIntersecting) return;

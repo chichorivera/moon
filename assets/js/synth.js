@@ -56,7 +56,7 @@
   requestAnimationFrame(centerKeys);
 
   /* ---------- estado de audio ---------- */
-  let ac = null, master, comp, analyser, mode = 'synth';
+  let ac = null, master, comp, analyser, bands = null, mode = 'synth';
   let voice = null;            // voz monofónica del sintetizador
   const held = [];             // pila de notas presionadas (prioridad a la última)
   const buffers = {};          // mp3 por nota (promesas)
@@ -107,6 +107,14 @@
     master = ac.createGain(); master.gain.value = P.volume;
     analyser = ac.createAnalyser(); analyser.fftSize = 2048;
     master.connect(comp); comp.connect(analyser); analyser.connect(A.bus);
+    // el prisma del osciloscopio: el sonido se separa en graves, medios y agudos
+    const mute = ac.createGain(); mute.gain.value = 0; mute.connect(A.bus);
+    bands = [['lowpass', 260, .7], ['bandpass', 1000, .9], ['highpass', 2600, .7]].map(([type, f, q]) => {
+      const flt = ac.createBiquadFilter(); flt.type = type; flt.frequency.value = f; flt.Q.value = q;
+      const an = ac.createAnalyser(); an.fftSize = 2048;
+      comp.connect(flt); flt.connect(an); an.connect(mute);
+      return { an, data: new Float32Array(2048), g: .05 };
+    });
     detectSamples();
     setPower(true);
     return ac;
@@ -534,37 +542,100 @@
   pads.forEach((p) => p.el.addEventListener('pointerdown', (e) => { e.preventDefault(); padPlay(p); }));
   pads.forEach((p) => p.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); padPlay(p); } }));
 
-  /* ---------- osciloscopio ---------- */
+  /* ---------- osciloscopio: el prisma de MOON ----------
+     Por la izquierda entra un haz blanco con la onda completa. El prisma la separa
+     en tres haces con los colores del logo, cada uno con su parte del sonido:
+     rojo = graves (en la luz, el rojo también es la frecuencia más baja),
+     ámbar = medios, cian = agudos. Sin sonido, la luz sigue pasando, quieta. */
   const sc = scope.getContext('2d');
-  let data;
+  let data, gIn = .05;
+  const OUT = ['255,46,80', '251,180,6', '0,180,212'];
+  const MARK_WHITE = new Path2D('M849 268L986 504L952 562L849 382L734 578L834 754L800 812L668 578ZM584 554L876 1054L844 1112L632 754L454 1062L576 1062L676 898L706 956L612 1118L356 1118L600 698L552 612ZM1162 808L1344 1118L1090 1118L1036 1028L1066 972L1124 1062L1246 1062L1132 864Z');
+  const MARK_STRIPES = ['M1046 462L1080 522L842 926L810 866Z', 'M1098 554L1132 614L874 1054L842 994Z', 'M1152 644L1186 704L946 1118L878 1118Z'].map((d) => new Path2D(d));
+  const MARK_GLOW = new Path2D('M849 268L1344 1118L356 1118Z');
   function sizeScope() { const r = scope.getBoundingClientRect(); const d = Math.min(devicePixelRatio || 1, 2); scope.width = r.width * d; scope.height = r.height * d; }
   sizeScope(); window.addEventListener('resize', sizeScope);
   let scopeVisible = false;
   new IntersectionObserver(([en]) => { scopeVisible = en.isIntersecting; }).observe(scope);
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const peakOf = (arr, s, n) => { let m = 0; for (let i = 0; i < n; i++) { const v = Math.abs(arr[s + i]); if (v > m) m = v; } return m; };
+  const zero = (arr, max) => { for (let i = 1; i < max; i++) if (arr[i - 1] < 0 && arr[i] >= 0) return i; return 0; };
+  // dibuja una onda a lo largo del segmento p0→p1; taper decide dónde se aquieta (en el prisma).
+  // fade: 'in' = nace transparente y se enciende al llegar al prisma; 'out' = se apaga al alejarse.
+  // Se dibuja dos veces: un halo ancho y suave, y el núcleo fino, como la cola de un cometa.
+  function beam(p0, p1, sample, n, amp, rgb, alpha, lw, blur, taper, fade) {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, o = sample(i) * amp * taper(t);
+      pts.push(p0[0] + dx * t + nx * o, p0[1] + dy * t + ny * o);
+    }
+    const tail = (a) => {
+      const g = sc.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+      if (fade === 'in') { g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.55, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},${a})`); }
+      else { g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.45, `rgba(${rgb},${a * .4})`); g.addColorStop(1, `rgba(${rgb},0)`); }
+      return g;
+    };
+    const path = () => { sc.beginPath(); sc.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) sc.lineTo(pts[i], pts[i + 1]); sc.stroke(); };
+    sc.lineCap = 'round'; sc.lineJoin = 'round';
+    sc.shadowColor = `rgba(${rgb},${alpha})`;
+    sc.strokeStyle = tail(alpha * .28); sc.lineWidth = lw * 4.5; sc.shadowBlur = blur * 2; path();   // halo
+    sc.strokeStyle = tail(alpha); sc.lineWidth = lw; sc.shadowBlur = blur; path();                    // núcleo
+  }
   function drawScope() {
     requestAnimationFrame(drawScope);
     if (!scopeVisible) return;
-    const w = scope.width, h = scope.height;
-    sc.fillStyle = 'rgba(3,5,2,.35)'; sc.fillRect(0, 0, w, h);
-    sc.strokeStyle = 'rgba(140,255,160,.07)'; sc.lineWidth = 1;
-    for (let i = 1; i < 8; i++) { sc.beginPath(); sc.moveTo(w * i / 8, 0); sc.lineTo(w * i / 8, h); sc.stroke(); }
-    sc.beginPath(); sc.moveTo(0, h / 2); sc.lineTo(w, h / 2); sc.stroke();
-    sc.lineWidth = 2 * (devicePixelRatio > 1 ? 1.5 : 1);
-    sc.strokeStyle = held.length ? 'rgb(150,255,170)' : 'rgba(150,255,170,.55)'; // fósforo verde
-    sc.shadowColor = sc.strokeStyle; sc.shadowBlur = held.length ? 12 : 4;
-    sc.beginPath();
+    const w = scope.width, h = scope.height, k = Math.min(devicePixelRatio || 1, 2), t = performance.now() / 1000;
+    sc.shadowBlur = 0;
+    sc.fillStyle = 'rgba(4,5,9,.42)'; sc.fillRect(0, 0, w, h);   // la estela de fósforo
+
+    // el logo de MOON es el prisma (mismas formas que el logo del header)
+    const S = h * .86 / 875, ox = w / 2 - 510 * S, oy = h * .07;
+    const P = (x, y) => [ox + (x - 340) * S, oy + (y - 255) * S];
+    sc.save(); sc.translate(ox - 340 * S, oy - 255 * S); sc.scale(S, S);
+    sc.fillStyle = 'rgba(255,255,255,.05)'; sc.fill(MARK_GLOW);
+    sc.restore();
+    // señal
+    let live = false, s0 = 0;
+    const N = 520;
     if (analyser) {
       data = data || new Float32Array(analyser.fftSize);
       analyser.getFloatTimeDomainData(data);
-      // buscar un cruce por cero para estabilizar la onda
-      let s = 0; for (let i = 1; i < 1024; i++) if (data[i - 1] < 0 && data[i] >= 0) { s = i; break; }
-      const N = 1024;
-      for (let i = 0; i < N; i++) { const x = i / N * w, y = h / 2 - data[s + i] * h * .42; i ? sc.lineTo(x, y) : sc.moveTo(x, y); }
-    } else {
-      const t = performance.now() / 1000;
-      for (let i = 0; i <= 200; i++) { const x = i / 200 * w, y = h / 2 + Math.sin(i / 9 + t * 2) * 2; i ? sc.lineTo(x, y) : sc.moveTo(x, y); }
+      const pk = peakOf(data, 0, 1024);
+      live = pk > .004;
+      gIn = gIn * .9 + Math.max(pk, .08) * .1;
+      s0 = zero(data, 1024);
     }
-    sc.stroke(); sc.shadowBlur = 0;
+    const on = held.length > 0 || live;
+    const idle = (f, ph) => (i) => Math.sin(i / N * Math.PI * 2 * f + t * 1.6 + ph) * .12;
+
+    // haz que entra
+    const inP = P(541, 800), start = [0, h * .86];
+    beam(start, inP, live ? (i) => data[Math.min(data.length - 1, s0 + i * 2)] / gIn : idle(3, 0), N, h * .16,
+      '255,255,255', on ? .95 : .55, 1.4 * k, on ? 10 * k : 4 * k, (u) => Math.min(1, (1 - u) * 6), 'in');
+
+    // tres haces que salen
+    const ends = [h * .1, h * .45, h * .82], exits = [P(1063, 492), P(1115, 584), P(1169, 674)];
+    OUT.forEach((rgb, b) => {
+      const B = bands && bands[b];
+      let fn = idle(3 + b * 2.5, b);
+      if (live && B) {
+        B.an.getFloatTimeDomainData(B.data);
+        const pk = peakOf(B.data, 0, 1024);
+        B.g = B.g * .9 + Math.max(pk, gIn * .25, .02) * .1;   // cada color se ve aunque su banda sea suave
+        const s1 = zero(B.data, 1024), d = B.data, g = B.g;
+        const st = [3, 2, 1][b];
+        fn = (i) => d[Math.min(d.length - 1, s1 + i * st)] / g;
+      }
+      beam(exits[b], [w, ends[b]], fn, N, h * .085, rgb, on ? .95 : .6, 1.3 * k, on ? 9 * k : 4 * k, (u) => Math.min(1, u * 5), 'out');
+    });
+
+    // el logo encima de los haces: blanco por donde entra la luz, franjas por donde sale
+    sc.save(); sc.translate(ox - 340 * S, oy - 255 * S); sc.scale(S, S);
+    sc.shadowColor = 'rgba(255,255,255,.7)'; sc.shadowBlur = (on ? 10 : 3) * k;
+    sc.fillStyle = `rgba(255,255,255,${on ? .95 : .75})`; sc.fill(MARK_WHITE);
+    MARK_STRIPES.forEach((path, i) => { sc.shadowColor = `rgb(${OUT[i]})`; sc.fillStyle = `rgb(${OUT[i]})`; sc.globalAlpha = on ? 1 : .75; sc.fill(path); });
+    sc.restore(); sc.globalAlpha = 1; sc.shadowBlur = 0;
   }
   drawScope();
 })();

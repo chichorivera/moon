@@ -564,21 +564,22 @@ main section[id]{scroll-margin-top:72px}
 .sp-role{fill:var(--humo);font:500 12px var(--f)}
 .sp-person{cursor:pointer}
 
-/* encender a un músico: lo suyo brilla en blanco, el resto se apaga */
-.sp-spot,.sp-gear,.sp-person,.dossier__rows li{transition:opacity .45s var(--ease)}
-.sp-spot{transition:opacity .45s var(--ease),transform .6s var(--ease);transform-box:fill-box;transform-origin:center}
-.dossier[data-sel] .sp-spot:not(.is-on),.dossier[data-sel] .sp-gear:not(.is-on),.dossier[data-sel] .sp-person:not(.is-on){opacity:.16}
-.dossier[data-sel] .sp-spot.is-on{transform:scale(1.25)}
-.sp-gear.is-on .sp-line,.sp-gear.is-on .sp-power{stroke:var(--luz);filter:drop-shadow(0 0 5px rgba(238,240,243,.7))}
-.sp-gear.is-on .sp-small,.sp-gear.is-on .sp-mon{fill:var(--luz)}
-.sp-person.is-on .sp-head{filter:drop-shadow(0 0 8px rgba(238,240,243,.9))}
-
-/* quién es quién: los seis nombres, como el menú */
-.stage__who{display:flex;flex-wrap:wrap;gap:.5rem clamp(1.25rem,3vw,2.5rem);margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--linea)}
-.stage__who button{background:none;border:0;padding:.3rem 0;cursor:pointer;text-align:left;font-family:var(--f-display);font-weight:600;font-size:var(--t-1);color:var(--humo);transition:color .25s}
-.stage__who small{display:block;font-family:var(--f);font-weight:500;font-size:.8rem;color:var(--humo);margin-top:.1rem}
-.stage__who button:hover,.stage__who button[aria-pressed="true"]{color:var(--luz)}
-.stage__who button[aria-pressed="true"]{text-decoration:underline;text-decoration-color:var(--ambar);text-decoration-thickness:2px;text-underline-offset:.45em}
+/* cada elemento explica qué es: al pasar el mouse o al tocarlo */
+.sp-hit{cursor:help;outline:none}
+.sp-hitbox{fill:transparent;stroke:none}
+.sp-line,.sp-power,.sp-head,.sp-small,.sp-mon{transition:stroke .2s,fill .2s,filter .2s}
+.sp-hit.is-on .sp-line,.sp-hit.is-on .sp-power,.sp-hit:focus-visible .sp-line{stroke:var(--luz);filter:drop-shadow(0 0 5px rgba(238,240,243,.75))}
+.sp-hit.is-on .sp-small,.sp-hit.is-on .sp-mon{fill:var(--luz)}
+.sp-hit.is-on .sp-head,.sp-hit:focus-visible .sp-head{filter:drop-shadow(0 0 8px rgba(238,240,243,.9))}
+.sp-g-tarima.is-on .sp-riser{stroke:rgba(238,240,243,.6)}
+.sp-jack{fill:var(--humo);font:600 9px var(--f-display)}
+.stage__plot{position:relative}
+.stage__tip{position:absolute;z-index:3;transform:translate(-50%,-100%);width:max-content;padding:.7rem .9rem;border-radius:10px;background:rgba(10,11,14,.94);border:1px solid rgba(238,240,243,.22);box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:.88rem;line-height:1.4;color:#cfd3d9;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.stage__tip.is-below{transform:translate(-50%,0)}
+.stage__tip b{display:block;font-family:var(--f-display);font-weight:600;font-size:.92rem;color:var(--luz);margin-bottom:.2rem}
+.stage__tip::after{content:"";position:absolute;left:var(--ax,50%);top:100%;width:9px;height:9px;background:inherit;border:inherit;border-width:0 1px 1px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.stage__tip.is-below::after{top:0;border-width:1px 0 0 1px}
+.stage__tip[hidden]{display:none}
 
 /* listas: filas finas como las de eventos privados */
 .dossier__grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2.5rem,6vw,6rem);align-items:start}
@@ -591,18 +592,15 @@ main section[id]{scroll-margin-top:72px}
 .dossier__rows span{color:var(--humo)}
 .dossier__rows .d-n{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;color:var(--humo)}
 .dossier__rows--needs li{grid-template-columns:minmax(7rem,9rem) 1fr}
-.dossier[data-sel] .dossier__rows [data-who]:not(.is-on){opacity:.25}
-.dossier__rows li.is-on .d-n{color:var(--luz)}
 .dossier__print{margin-top:2.5rem}
 @media (max-width:860px){.dossier__grid{grid-template-columns:1fr}}
 @media (max-width:520px){.dossier__rows li{grid-template-columns:2rem 1fr auto;gap:.1rem .8rem;padding:.6rem 0}.dossier__rows--mon li{grid-template-columns:2rem 1fr}.dossier__rows--mon li > span:last-child{grid-column:2}.dossier__rows--needs li{grid-template-columns:1fr}}
 .stage__swipe{display:none}
 @media (max-width:820px){.stage__swipe{display:inline}}
-@media (prefers-reduced-motion:reduce){.sp-spot,.sp-gear,.sp-person,.dossier__rows li{transition:none}}
 
 /* Guardar en PDF: solo el dossier, en negro sobre blanco */
 @media print{
-  .print-dossier body::before,.print-dossier body > *:not(main),.print-dossier main > *:not(#dossier),.print-dossier .dossier__print,.print-dossier .stage__who,.print-dossier .gate,.print-dossier .nav{display:none!important}
+  .print-dossier body::before,.print-dossier body > *:not(main),.print-dossier main > *:not(#dossier),.print-dossier .dossier__print,.print-dossier .stage__tip,.print-dossier .gate,.print-dossier .nav{display:none!important}
   .print-dossier body{background:#fff;color:#000}
   .print-dossier .dossier{padding:0;background:none}
   .print-dossier .dossier__head{grid-template-columns:1fr;margin-bottom:1.5rem}

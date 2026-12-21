@@ -4,69 +4,78 @@
 
    El escenario se dibuja en 1000 × 560 (x de izquierda a derecha, y de fondo a frente),
    siempre visto desde el público: x = 0 es la izquierda del público.
-   "de" dice a qué músico pertenece cada cosa: se enciende cuando lo eligen. */
+   "tip" es lo que dice la ventanita al pasar el mouse o tocar el elemento: [título, explicación]. */
 (() => {
   const MUSICOS = [
-    { id: 'carlos', nombre: 'Carlos Astengo',    rol: 'Guitarra',       x: 210, y: 420 },
-    { id: 'seba',   nombre: 'Seba Aguirre',      rol: 'Guitarra y voz', x: 420, y: 420 },
-    { id: 'martin', nombre: 'Martín Ganora',     rol: 'Bajo y voz',     x: 600, y: 420 },
-    { id: 'jota',   nombre: 'Jota Cabrera',      rol: 'Saxo',           x: 800, y: 420 },
-    { id: 'tincho', nombre: 'Tincho Norambuena', rol: 'Batería y voz',  x: 500, y: 190 },
-    { id: 'chicho', nombre: 'Chicho Rivera',     rol: 'Teclados y voz', x: 805, y: 195 },
+    { id: 'carlos', nombre: 'Carlos Astengo',    rol: 'Guitarra',       x: 210, y: 420, tip: 'Monitor M3. Su guitarra va por el canal 11.' },
+    { id: 'seba',   nombre: 'Seba Aguirre',      rol: 'Guitarra y voz', x: 420, y: 420, tip: 'Monitor M1. Guitarra en el canal 10 y voz en el 15.' },
+    { id: 'martin', nombre: 'Martín Ganora',     rol: 'Bajo y voz',     x: 600, y: 420, tip: 'Monitor M2. Bajo en el canal 9 y voz en el 16.' },
+    { id: 'jota',   nombre: 'Jota Cabrera',      rol: 'Saxo',           x: 800, y: 420, tip: 'Monitor M4. Saxo en el canal 14.' },
+    { id: 'tincho', nombre: 'Tincho Norambuena', rol: 'Batería y voz',  x: 500, y: 190, tip: 'Monitor M6. Batería en los canales 1 a 8 y voz en el 18.' },
+    { id: 'chicho', nombre: 'Chicho Rivera',     rol: 'Teclados y voz', x: 805, y: 195, tip: 'Monitor M5. Teclados en los canales 12 y 13, voz en el 17.' },
   ];
 
-  // tipo: mic, monitor, amp, di, corriente, teclado, bateria, tarima, pedal
+  // tipo: mic, monitor, amp, di, salida, corriente, teclado, bateria, tarima, pedal
   const EQUIPOS = [
-    { tipo: 'tarima',  de: 'tincho', x: 500, y: 172, w: 240, h: 180, texto: 'Tarima 2 × 2 m' },
-    { tipo: 'bateria', de: 'tincho', x: 500, y: 160 },
-    { tipo: 'mic',     de: 'tincho', x: 412, y: 212, texto: 'Voz 4', lado: 'izq' },
-    { tipo: 'monitor', de: 'tincho', x: 652, y: 190, texto: 'M6', rot: -90 },
+    { tipo: 'tarima', x: 500, y: 172, w: 240, h: 180, texto: 'Tarima 2 × 2 m',
+      tip: ['Tarima de batería', 'De 2 × 2 m, al centro y al fondo del escenario.'] },
+    { tipo: 'bateria', x: 500, y: 160,
+      tip: ['Batería de Tincho', 'Ocho micrófonos: bombo, caja, hi-hat, tres toms y dos overheads. Canales 1 a 8.'] },
+    { tipo: 'mic', x: 412, y: 212, texto: 'Voz 4', lado: 'izq',
+      tip: ['Voz 4 · Tincho', 'SM58 en pedestal con brazo, para cantar desde la batería. Canal 18.'] },
+    { tipo: 'monitor', x: 652, y: 190, texto: 'M6', rot: -90,
+      tip: ['Monitor M6 · Tincho', 'Bajo, bombo, su voz y las voces.'] },
 
-    { tipo: 'amp',     de: 'carlos', x: 170, y: 80, texto: 'Amp. guitarra' },
-    { tipo: 'pedal',   de: 'carlos', x: 210, y: 470 },
-    { tipo: 'monitor', de: 'carlos', x: 210, y: 525, texto: 'M3' },
-    { tipo: 'corriente', de: 'carlos', x: 238, y: 80 },
+    { tipo: 'amp', x: 170, y: 80, texto: 'Amp. guitarra',
+      tip: ['Amplificador de Carlos', 'Se microfonea con un SM57. Canal 11.'] },
+    { tipo: 'pedal', x: 210, y: 470, tip: ['Pedalera de Carlos', 'Efectos de guitarra. Va por delante, entre él y su monitor.'] },
+    { tipo: 'monitor', x: 210, y: 525, texto: 'M3', tip: ['Monitor M3 · Carlos', 'Su guitarra y las voces.'] },
+    { tipo: 'corriente', x: 238, y: 80, tip: ['Toma de 220 V', 'Para el amplificador y la pedalera de Carlos.'] },
 
-    { tipo: 'amp',     de: 'seba', x: 320, y: 80, texto: 'Amp. guitarra' },
-    { tipo: 'mic',     de: 'seba', x: 420, y: 462, texto: 'Voz 1' },
-    { tipo: 'pedal',   de: 'seba', x: 372, y: 470 },
-    { tipo: 'monitor', de: 'seba', x: 420, y: 525, texto: 'M1' },
-    { tipo: 'corriente', de: 'seba', x: 388, y: 80 },
+    { tipo: 'amp', x: 320, y: 80, texto: 'Amp. guitarra',
+      tip: ['Amplificador de Seba', 'Se microfonea con un SM57. Canal 10.'] },
+    { tipo: 'mic', x: 420, y: 462, texto: 'Voz 1', tip: ['Voz 1 · Seba', 'SM58 en pedestal con brazo. Canal 15.'] },
+    { tipo: 'pedal', x: 372, y: 470, tip: ['Pedalera de Seba', 'Efectos de guitarra, a su izquierda.'] },
+    { tipo: 'monitor', x: 420, y: 525, texto: 'M1', tip: ['Monitor M1 · Seba', 'Su voz, su guitarra y el bombo.'] },
+    { tipo: 'corriente', x: 388, y: 80, tip: ['Toma de 220 V', 'Para el amplificador y la pedalera de Seba.'] },
 
-    { tipo: 'amp',     de: 'martin', x: 680, y: 80, texto: 'Amp. bajo' },
-    { tipo: 'di',      de: 'martin', x: 750, y: 80, texto: 'DI' },
-    { tipo: 'mic',     de: 'martin', x: 600, y: 462, texto: 'Voz 2' },
-    { tipo: 'pedal',   de: 'martin', x: 552, y: 470 },
-    { tipo: 'monitor', de: 'martin', x: 600, y: 525, texto: 'M2' },
-    { tipo: 'corriente', de: 'martin', x: 612, y: 80 },
+    { tipo: 'amp', x: 680, y: 80, texto: 'Amp. bajo',
+      tip: ['Amplificador de bajo', 'Es el sonido de escenario de Martín. A la mesa va por la caja DI.'] },
+    { tipo: 'di', x: 750, y: 80, texto: 'DI', tip: ['Caja DI del bajo', 'Lleva el bajo directo a la mesa. Canal 9.'] },
+    { tipo: 'mic', x: 600, y: 462, texto: 'Voz 2', tip: ['Voz 2 · Martín', 'SM58 en pedestal con brazo. Canal 16.'] },
+    { tipo: 'pedal', x: 552, y: 470, tip: ['Pedalera de Martín', 'Efectos de bajo, a su izquierda.'] },
+    { tipo: 'monitor', x: 600, y: 525, texto: 'M2', tip: ['Monitor M2 · Martín', 'Su voz, el bajo y la batería.'] },
+    { tipo: 'corriente', x: 612, y: 80, tip: ['Toma de 220 V', 'Para el amplificador de bajo y la pedalera de Martín.'] },
 
-    { tipo: 'mic',     de: 'jota', x: 800, y: 462, texto: 'Saxo' },
-    { tipo: 'monitor', de: 'jota', x: 800, y: 525, texto: 'M4' },
+    { tipo: 'mic', x: 800, y: 462, texto: 'Saxo', tip: ['Micrófono del saxo', 'Beta 98 o SM57 apuntando a la campana. Canal 14.'] },
+    { tipo: 'monitor', x: 800, y: 525, texto: 'M4', tip: ['Monitor M4 · Jota', 'Saxo, teclados y las voces.'] },
 
-    { tipo: 'teclado', de: 'chicho', x: 805, y: 150, w: 180, texto: 'Teclados' },
-    { tipo: 'di',      de: 'chicho', x: 925, y: 150, texto: 'DI ×2' },
-    { tipo: 'mic',     de: 'chicho', x: 862, y: 186, texto: 'Voz 3' },
-    { tipo: 'monitor', de: 'chicho', x: 805, y: 300, texto: 'M5', rot: 180 },
-    { tipo: 'corriente', de: 'chicho', x: 925, y: 108 },
+    { tipo: 'teclado', x: 805, y: 150, w: 180, texto: 'Teclados',
+      tip: ['Teclados de Chicho', 'Use los teclados que use, todo sale mezclado en una sola salida estéreo balanceada.'] },
+    { tipo: 'salida', x: 925, y: 150, texto: 'Salida L / R',
+      tip: ['Salida estéreo balanceada', 'Dos líneas balanceadas, L y R, directo a la caja de escenario. No necesita DI. Canales 12 y 13.'] },
+    { tipo: 'mic', x: 862, y: 186, texto: 'Voz 3', tip: ['Voz 3 · Chicho', 'SM58 en pedestal con brazo. Canal 17.'] },
+    { tipo: 'monitor', x: 805, y: 300, texto: 'M5', rot: 180, tip: ['Monitor M5 · Chicho', 'Teclados, su voz, las voces y el bajo.'] },
+    { tipo: 'corriente', x: 925, y: 108, tip: ['Toma de 220 V', 'Para los teclados de Chicho.'] },
   ];
 
   const CANALES = [
-    ['Bombo', 'Beta 52 o D112', 'tincho'], ['Caja', 'SM57', 'tincho'], ['Hi-hat', 'Condensador', 'tincho'],
-    ['Tom 1', 'e604 o SM57', 'tincho'], ['Tom 2', 'e604 o SM57', 'tincho'], ['Tom de piso', 'e604 o SM57', 'tincho'],
-    ['Overhead L', 'Condensador', 'tincho'], ['Overhead R', 'Condensador', 'tincho'],
-    ['Bajo', 'DI', 'martin'], ['Guitarra Seba', 'SM57', 'seba'], ['Guitarra Carlos', 'SM57', 'carlos'],
-    ['Teclados L', 'DI', 'chicho'], ['Teclados R', 'DI', 'chicho'], ['Saxo', 'Beta 98 o SM57', 'jota'],
-    ['Voz Seba', 'SM58', 'seba'], ['Voz Martín', 'SM58', 'martin'],
-    ['Voz Chicho', 'SM58', 'chicho'], ['Voz Tincho', 'SM58 con brazo', 'tincho'],
+    ['Bombo', 'Beta 52 o D112'], ['Caja', 'SM57'], ['Hi-hat', 'Condensador'],
+    ['Tom 1', 'e604 o SM57'], ['Tom 2', 'e604 o SM57'], ['Tom de piso', 'e604 o SM57'],
+    ['Overhead L', 'Condensador'], ['Overhead R', 'Condensador'],
+    ['Bajo', 'DI'], ['Guitarra Seba', 'SM57'], ['Guitarra Carlos', 'SM57'],
+    ['Teclados L', 'Línea balanceada'], ['Teclados R', 'Línea balanceada'], ['Saxo', 'Beta 98 o SM57'],
+    ['Voz Seba', 'SM58'], ['Voz Martín', 'SM58'],
+    ['Voz Chicho', 'SM58'], ['Voz Tincho', 'SM58 con brazo'],
   ];
 
   const MONITORES = [
-    ['M1', 'Seba', 'Su voz, su guitarra y bombo', 'seba'],
-    ['M2', 'Martín', 'Su voz, bajo y batería', 'martin'],
-    ['M3', 'Carlos', 'Su guitarra y voces', 'carlos'],
-    ['M4', 'Jota', 'Saxo, teclados y voces', 'jota'],
-    ['M5', 'Chicho', 'Teclados, su voz, voces y bajo', 'chicho'],
-    ['M6', 'Tincho', 'Bajo, bombo, su voz y voces', 'tincho'],
+    ['M1', 'Seba', 'Su voz, su guitarra y bombo'],
+    ['M2', 'Martín', 'Su voz, bajo y batería'],
+    ['M3', 'Carlos', 'Su guitarra y voces'],
+    ['M4', 'Jota', 'Saxo, teclados y voces'],
+    ['M5', 'Chicho', 'Teclados, su voz, voces y bajo'],
+    ['M6', 'Tincho', 'Bajo, bombo, su voz y voces'],
   ];
 
   const NECESITAMOS = [
@@ -81,7 +90,6 @@
   /* ---------- dibujo ---------- */
   const plot = document.getElementById('stagePlot');
   if (!plot) return;
-  const section = plot.closest('.dossier');
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent) => {
     const n = document.createElementNS(NS, tag);
@@ -113,7 +121,7 @@
 
   // focos: uno por músico, debajo de todo
   const spots = el('g', {}, svg);
-  MUSICOS.forEach((m) => el('circle', { cx: m.x, cy: m.y, r: 110, fill: 'url(#spSpot)', class: 'sp-spot', 'data-who': m.id }, spots));
+  MUSICOS.forEach((m) => el('circle', { cx: m.x, cy: m.y, r: 110, fill: 'url(#spSpot)', class: 'sp-spot' }, spots));
 
   const draw = {
     tarima: (g, e) => { el('rect', { x: e.x - e.w / 2, y: e.y - e.h / 2, width: e.w, height: e.h, rx: 2, class: 'sp-riser' }, g); text(g, e.x + e.w / 2, e.y + e.h / 2 + 20, e.texto, 'sp-small', 'end'); },
@@ -127,6 +135,10 @@
       text(g, e.x, e.y + 38, e.texto, 'sp-small');
     },
     di: (g, e) => { el('rect', { x: e.x - 13, y: e.y - 10, width: 26, height: 20, rx: 2, class: 'sp-line' }, g); text(g, e.x, e.y + 32, e.texto, 'sp-small'); },
+    salida: (g, e) => {
+      ['L', 'R'].forEach((c, i) => { el('circle', { cx: e.x - 12 + i * 24, cy: e.y, r: 9, class: 'sp-line' }, g); text(g, e.x - 12 + i * 24, e.y + 4, c, 'sp-jack'); });
+      text(g, e.x, e.y + 32, e.texto, 'sp-small');
+    },
     teclado: (g, e) => {
       el('rect', { x: e.x - e.w / 2, y: e.y - 14, width: e.w, height: 28, rx: 2, class: 'sp-line' }, g);
       for (let i = 1; i < 15; i++) el('line', { x1: e.x - e.w / 2 + i * e.w / 15, y1: e.y - 14, x2: e.x - e.w / 2 + i * e.w / 15, y2: e.y + 4, class: 'sp-thin' }, g);
@@ -146,59 +158,90 @@
     },
     corriente: (g, e) => { el('path', { d: `M${e.x + 2} ${e.y - 10}L${e.x - 5} ${e.y + 2}H${e.x}L${e.x - 2} ${e.y + 10}L${e.x + 5} ${e.y - 2}H${e.x}Z`, class: 'sp-power' }, g); },
   };
+  const tips = new Map();
+  const hit = (g, tip) => { g.classList.add('sp-hit'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', tip.join('. ')); tips.set(g, tip); };
+
   const gear = el('g', {}, svg);
-  EQUIPOS.forEach((e) => draw[e.tipo] && draw[e.tipo](el('g', { class: 'sp-gear', 'data-who': e.de }, gear), e));
+  EQUIPOS.forEach((e) => {
+    if (!draw[e.tipo]) return;
+    const g = el('g', { class: 'sp-gear sp-g-' + e.tipo }, gear);
+    draw[e.tipo](g, e);
+    if (e.tip) hit(g, e.tip);
+  });
 
   // músicos encima de todo: vistos desde arriba, bajo su foco
   const people = el('g', {}, svg);
   MUSICOS.forEach((m) => {
-    const g = el('g', { class: 'sp-person', 'data-who': m.id }, people);
+    const g = el('g', { class: 'sp-person' }, people);
     el('circle', { cx: m.x, cy: m.y, r: 16, class: 'sp-head' }, g);
     el('circle', { cx: m.x, cy: m.y, r: 3.5, class: 'sp-core' }, g);
-    const atras = m.y < 300;
-    const ty = atras ? m.y + 46 : m.y - 50;
+    const ty = m.y < 300 ? m.y + 46 : m.y - 50;
     text(g, m.x, ty, m.nombre, 'sp-name');
     text(g, m.x, ty + 18, m.rol, 'sp-role');
+    hit(g, [m.nombre + ' · ' + m.rol, m.tip]);
   });
 
   plot.appendChild(svg);
 
+  // zona de toque generosa: un rectángulo invisible un poco más grande que cada elemento
+  svg.querySelectorAll('.sp-hit').forEach((g) => {
+    const b = g.getBBox();
+    const pad = g.classList.contains('sp-g-tarima') ? 0 : 8;
+    const r = el('rect', { x: b.x - pad, y: b.y - pad, width: b.width + pad * 2, height: b.height + pad * 2, class: 'sp-hitbox' });
+    g.insertBefore(r, g.firstChild);
+  });
+
+  /* ---------- ventanita explicativa ---------- */
+  const tip = document.createElement('div');
+  tip.className = 'stage__tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  plot.appendChild(tip);
+  let actual = null;
+
+  const abrir = (g) => {
+    const [titulo, texto] = tips.get(g);
+    tip.innerHTML = `<b>${titulo}</b><span>${texto}</span>`;
+    tip.hidden = false;
+    if (actual) actual.classList.remove('is-on');
+    actual = g; g.classList.add('is-on');
+    const P = plot.getBoundingClientRect();
+    const V = plot.parentElement.getBoundingClientRect();   // la parte del plano que se ve (en celular se desliza)
+    tip.style.maxWidth = Math.min(260, V.width - 24) + 'px';
+    const r = (g.querySelector('.sp-hitbox') || g).getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const min = Math.max(0, V.left - P.left) + 12 + w / 2, max = Math.min(P.width, V.right - P.left) - 12 - w / 2;
+    const cx = Math.min(Math.max(r.left + r.width / 2 - P.left, min), max);
+    const arriba = r.top - P.top > h + 16;
+    const ex = r.left + r.width / 2 - P.left;   // la flechita apunta al elemento aunque la ventanita se corra
+    tip.style.setProperty('--ax', Math.min(Math.max(ex - (cx - w / 2), 14), w - 14) + 'px');
+    tip.style.left = cx + 'px';
+    tip.style.top = (arriba ? r.top - P.top - 10 : r.bottom - P.top + 10) + 'px';
+    tip.classList.toggle('is-below', !arriba);
+  };
+  const cerrar = () => { tip.hidden = true; if (actual) actual.classList.remove('is-on'); actual = null; };
+
+  tips.forEach((_, g) => {
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') abrir(g); });
+    g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') cerrar(); });
+    g.addEventListener('click', (e) => { e.stopPropagation(); if (actual === g && e.pointerType !== 'mouse') cerrar(); else abrir(g); });
+    g.addEventListener('focus', () => abrir(g));
+    g.addEventListener('blur', cerrar);
+  });
+  document.addEventListener('click', cerrar);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+  plot.parentElement.addEventListener('scroll', cerrar, { passive: true });
+
   /* ---------- listas ---------- */
   const list = (id, rows) => { const n = document.getElementById(id); if (n) n.innerHTML = rows.join(''); };
-  list('inputList', CANALES.map(([src, mic, who], i) => `<li data-who="${who}"><span class="d-n">${i + 1}</span><b>${src}</b><span>${mic}</span></li>`));
-  list('monitorList', MONITORES.map(([m, para, mix, who]) => `<li data-who="${who}"><span class="d-n">${m}</span><b>${para}</b><span>${mix}</span></li>`));
+  list('inputList', CANALES.map(([src, mic], i) => `<li><span class="d-n">${i + 1}</span><b>${src}</b><span>${mic}</span></li>`));
+  list('monitorList', MONITORES.map(([m, para, mix]) => `<li><span class="d-n">${m}</span><b>${para}</b><span>${mix}</span></li>`));
   list('needsList', NECESITAMOS.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`));
-
-  /* ---------- elegir a un músico: se enciende lo suyo y el resto se apaga ---------- */
-  const who = document.getElementById('stageWho');
-  if (who) who.innerHTML = MUSICOS.map((m) => `<button type="button" data-who="${m.id}" aria-pressed="false">${m.nombre.split(' ')[0]}<small>${m.rol}</small></button>`).join('');
-  let fijo = null;
-  const show = (id) => {
-    if (id) section.dataset.sel = id; else delete section.dataset.sel;
-    section.querySelectorAll('[data-who]').forEach((n) => n.classList.toggle('is-on', n.dataset.who === id));
-  };
-  const buttons = [...section.querySelectorAll('.stage__who button')];
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    fijo = fijo === b.dataset.who ? null : b.dataset.who;
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.who === fijo)));
-    show(fijo);
-  }));
-  // con mouse, basta pasar por encima de un músico, su equipo o una fila
-  if (window.matchMedia('(hover: hover)').matches) section.querySelectorAll('.sp-person, .sp-gear, .dossier__rows [data-who]').forEach((n) => {
-    n.addEventListener('mouseenter', () => show(n.dataset.who));
-    n.addEventListener('mouseleave', () => show(fijo));
-  });
-  // en el plano, tocar a un músico también lo elige
-  svg.querySelectorAll('.sp-person').forEach((n) => n.addEventListener('click', () => {
-    const b = buttons.find((x) => x.dataset.who === n.dataset.who);
-    if (b) b.click();
-  }));
 
   /* ---------- guardar en PDF solo el dossier ---------- */
   const btn = document.getElementById('dossierPrint');
-  if (btn) btn.addEventListener('click', () => {
-    fijo = null; show(null);
-    buttons.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  if (btn) btn.addEventListener('click', (e) => {
+    e.stopPropagation(); cerrar();
     document.documentElement.classList.add('print-dossier');
     window.print();
   });

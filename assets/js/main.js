@@ -95,24 +95,49 @@
 
   /* ---------- celular horizontal: el sintetizador ocupa toda la pantalla ----------
      Mientras el instrumento está a la vista, el header se esconde para dejarle todo
-     el alto. Al girar el teléfono con el sintetizador cerca, se centra solo. */
+     el alto. Al girar el teléfono estando en el teclado, la página vuelve al teclado. */
   const shortLand = matchMedia('(orientation: landscape) and (max-height: 520px)');
   const synthEl = document.getElementById('synth');
   if (synthEl) {
     let synthSeen = false;
     const tuck = () => nav.classList.toggle('is-tucked', shortLand.matches && synthSeen && !nav.classList.contains('is-open'));
     new IntersectionObserver(([en]) => { synthSeen = en.intersectionRatio >= .5; tuck(); }, { threshold: [0, .5, 1] }).observe(synthEl);
-    const fit = () => {
-      tuck();
-      if (!shortLand.matches) return;
-      const r = synthEl.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight * 1.2) return;   // solo si el teclado estaba cerca
-      setTimeout(() => {
-        const y = synthEl.getBoundingClientRect().top + window.scrollY - 8;
-        if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
-      }, 350);
+    shortLand.addEventListener ? shortLand.addEventListener('change', tuck) : shortLand.addListener(tuck);
+
+    /* Al girar el teléfono, si estabas tocando el teclado, vuelves al teclado.
+       Se recuerda todo el tiempo si el instrumento está en pantalla; al girar se usa lo que
+       había ANTES del giro (el giro cambia el alto de la página y mueve todo). */
+    const enTeclado = () => {
+      const r = synthEl.getBoundingClientRect(), vh = window.innerHeight;
+      const visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      return visible > Math.min(r.height, vh) * .45;
     };
-    shortLand.addEventListener ? shortLand.addEventListener('change', fit) : shortLand.addListener(fit);
+    let estaba = false, antes = false, cambioEn = 0;
+    const mirar = () => { const v = enTeclado(); if (v !== estaba) { antes = estaba; estaba = v; cambioEn = performance.now(); } };
+    if (lenis) lenis.on('scroll', mirar); else window.addEventListener('scroll', mirar, { passive: true });
+    mirar();
+
+    let volverHasta = 0;
+    const llevar = () => {
+      const tope = shortLand.matches ? 8 : (nav.offsetHeight || 64) + 8;
+      const y = synthEl.getBoundingClientRect().top + window.scrollY - tope;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      estaba = true;
+    };
+    const alGirar = () => {
+      // si el estado cambió hace muy poco, lo cambió el giro: vale el de antes
+      const iba = performance.now() - cambioEn < 700 ? antes : estaba;
+      tuck();
+      if (!iba) return;
+      volverHasta = performance.now() + 2500;
+      [60, 350, 800, 1500].forEach((t) => setTimeout(() => { if (performance.now() < volverHasta) llevar(); }, t));
+    };
+    // si la persona toca la pantalla o se mueve, manda ella
+    ['touchstart', 'wheel'].forEach((ev) => window.addEventListener(ev, () => { volverHasta = 0; }, { passive: true }));
+    const giro = matchMedia('(orientation: landscape)');
+    giro.addEventListener ? giro.addEventListener('change', alGirar) : giro.addListener(alGirar);
+    // GSAP recalcula las secciones fijadas después del giro y eso vuelve a mover la página
+    if (window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', () => { if (performance.now() < volverHasta) llevar(); });
   }
 
   /* ---------- texto de introducción, línea por línea ---------- */

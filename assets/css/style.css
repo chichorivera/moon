@@ -592,6 +592,8 @@ main section[id]{scroll-margin-top:72px}
 .dossier__rows span{color:var(--humo)}
 .dossier__rows .d-n{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;color:var(--humo)}
 .dossier__rows--needs li{grid-template-columns:minmax(7rem,9rem) 1fr}
+.dossier__note{margin:1.75rem 0 0;padding-left:1.1rem;border-left:2px solid var(--ambar);font-size:var(--t-1);line-height:1.5;color:#d9dce1;max-width:44ch}
+.dossier__note a{color:var(--luz);text-decoration-color:var(--ambar);text-underline-offset:.2em}
 .dossier__print{margin-top:2.5rem}
 @media (max-width:860px){.dossier__grid{grid-template-columns:1fr}}
 @media (max-width:520px){.dossier__rows li{grid-template-columns:2rem 1fr auto;gap:.1rem .8rem;padding:.6rem 0}.dossier__rows--mon li{grid-template-columns:2rem 1fr}.dossier__rows--mon li > span:last-child{grid-column:2}.dossier__rows--needs li{grid-template-columns:1fr}}
@@ -611,6 +613,9 @@ main section[id]{scroll-margin-top:72px}
   .print-dossier .stage__plot{min-width:0}
   .print-dossier .stage__hint,.print-dossier .stage__swipe{display:none}
   .print-dossier .dossier__rows{font-size:10pt}
+  .print-dossier .dossier__note{color:#222;font-size:10.5pt;border-color:#999}
+  .print-dossier .dossier__note a{color:#000}
+  .print-dossier .dossier__note a::after{content:" a moontributo@gmail.com"}
   .print-dossier .dossier__rows li{grid-template-columns:2.2rem 7.5rem 1fr;gap:.6rem;padding:.38rem 0}
   .print-dossier .dossier__rows--needs li{grid-template-columns:6rem 1fr}
   .print-dossier .dossier__rows + .dossier__h3{margin-top:1.6rem}

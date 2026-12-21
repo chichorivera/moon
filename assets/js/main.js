@@ -93,6 +93,28 @@
   });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); toggle.focus(); } });
 
+  /* ---------- celular horizontal: el sintetizador ocupa toda la pantalla ----------
+     Mientras el instrumento está a la vista, el header se esconde para dejarle todo
+     el alto. Al girar el teléfono con el sintetizador cerca, se centra solo. */
+  const shortLand = matchMedia('(orientation: landscape) and (max-height: 520px)');
+  const synthEl = document.getElementById('synth');
+  if (synthEl) {
+    let synthSeen = false;
+    const tuck = () => nav.classList.toggle('is-tucked', shortLand.matches && synthSeen && !nav.classList.contains('is-open'));
+    new IntersectionObserver(([en]) => { synthSeen = en.intersectionRatio >= .5; tuck(); }, { threshold: [0, .5, 1] }).observe(synthEl);
+    const fit = () => {
+      tuck();
+      if (!shortLand.matches) return;
+      const r = synthEl.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight * 1.2) return;   // solo si el teclado estaba cerca
+      setTimeout(() => {
+        const y = synthEl.getBoundingClientRect().top + window.scrollY - 8;
+        if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
+      }, 350);
+    };
+    shortLand.addEventListener ? shortLand.addEventListener('change', fit) : shortLand.addListener(fit);
+  }
+
   /* ---------- texto de introducción, línea por línea ---------- */
   function splitLines(el) {
     const words = el.textContent.trim().split(/\s+/);

@@ -457,3 +457,73 @@ main,footer{position:relative;z-index:1}
 
 /* el header fijo no tapa los títulos al saltar a una sección */
 main section[id]{scroll-margin-top:72px}
+
+/* ===== Sintetizador en celular horizontal: el instrumento completo en una pantalla.
+   Panel en una sola fila y compacto, teclado de 3 octavas a todo el ancho (sin
+   desplazamiento) y el header se esconde mientras tocas (main.js: .nav.is-tucked). */
+@media (orientation:landscape) and (max-height:520px){
+  .nav{transition:transform .4s var(--ease),background .4s}
+  .nav.is-tucked{transform:translateY(-110%)}
+  .synth{padding:.5rem 0 2.5rem}
+  .synth__head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .moog{--cheek:14px;width:calc(100% - 1rem);height:calc(100svh - 1rem);min-height:300px}
+  .moog__body{display:flex;flex-direction:column;min-height:0}
+  .moog__panel{flex-wrap:nowrap;justify-content:space-between;align-items:stretch;gap:.6rem;padding:.85rem .7rem .45rem}
+  .moog__mod{padding:.7rem .45rem .15rem;gap:.35rem}
+  .moog__title{font-size:.52rem;letter-spacing:.14em}
+  .moog__mod--scope{order:0;flex:1 1 auto;min-width:110px}
+  .synth__scope{height:50px}
+  .knob__dial{width:44px;height:44px}
+  .knob__dial::before{inset:7px}
+  .knob__dial::after{top:3px;width:2px;height:13px;margin-left:-1px}
+  .knob__scale{width:72px;height:72px;top:-14px;margin-left:-36px}
+  .knob__scale text{display:none}
+  .knob__label{display:none}
+  .moog__mod--out .knob{margin-top:.35rem}
+  .moog__switches{gap:.45rem}
+  .rocker{gap:.3rem}
+  .rocker__sw{width:22px;height:34px;padding:2px}
+  .rocker__label{font-size:.52rem;min-width:4.6em;letter-spacing:.1em}
+  .rocker__lamp,.power__led{width:9px;height:9px}
+  .pads{gap:.45rem}
+  .pad{width:44px;height:44px;border-radius:9px;font-size:.68rem}
+  .pad__ring{inset:4px;border-radius:7px}
+  .moog__rail{padding:.22rem .9rem;gap:.5rem}
+  .moog__rail img{width:18px;height:18px}
+  .moog__name{font-size:.95rem}
+  .moog__model{font-size:.52rem}
+  .moog .keys-scroll{flex:1 1 auto;display:flex;min-height:0;overflow:visible;margin:0;padding:.35rem .45rem .55rem}
+  .keys{flex:1 1 auto;min-width:0;height:auto;touch-action:none}
+  .key__label{display:none}
+  .key.is-down::after{display:none}
+  .synth__status{font-size:.85rem;margin-top:.5rem}
+}
+
+/* ===== Sintetizador en celular vertical: panel compacto.
+   Osciloscopio arriba a todo el ancho y, debajo, salida, control y efectos en una fila. */
+@media (max-width:760px) and (orientation:portrait){
+  .moog__panel{display:grid;grid-template-columns:auto 1fr auto;gap:1.1rem .5rem;padding:1rem .7rem .8rem;align-items:stretch}
+  .moog__mod--scope{grid-column:1/-1;min-width:0}
+  .moog__mod{padding:.85rem .3rem .2rem;gap:.4rem}
+  .moog__title{font-size:.55rem;letter-spacing:.14em}
+  .synth__scope{height:58px}
+  .knob__dial{width:46px;height:46px}
+  .knob__dial::before{inset:7px}
+  .knob__dial::after{top:3px;width:2px;height:13px;margin-left:-1px}
+  .knob__scale{width:74px;height:74px;top:-14px;margin-left:-37px}
+  .knob__scale text{display:none}
+  .knob__label{display:none}
+  .moog__mod--out .knob{margin-top:.5rem}
+  .moog__switches{gap:.35rem}
+  .rocker{gap:.3rem}
+  .rocker__sw{width:24px;height:38px;padding:2px}
+  .rocker__label{font-size:.52rem;min-width:0;letter-spacing:.08em}
+  .rocker__lamp,.power__led{width:9px;height:9px}
+  .pads{flex-direction:column;gap:.4rem}
+  .pad{width:46px;height:30px;border-radius:7px;font-size:.62rem}
+  .pad__ring{inset:3px;border-radius:5px}
+  .moog__rail{padding:.3rem .9rem}
+  .moog__rail img{width:20px;height:20px}
+  .moog__name{font-size:1.05rem}
+  .keys{height:180px}
+}

@@ -84,6 +84,8 @@ main,footer{position:relative;z-index:1}
 .nav__social a:hover,.nav__social a:focus-visible{color:var(--luz);background:rgba(255,255,255,.08)}
 .nav__social svg{width:18px;height:18px}
 .sound{background:none;border:1px solid var(--linea);border-radius:999px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;margin-left:clamp(.75rem,1.5vw,1.25rem);transition:border-color .3s}
+.sound{flex-shrink:0}
+@media (min-width:1181px) and (max-width:1340px){.nav__links{gap:1.05rem}.nav__links a:not(.btn){font-size:.9rem}}
 .sound:hover{border-color:var(--luz)}
 .sound__bars{display:flex;align-items:flex-end;gap:3px;height:16px}
 .sound__bars i{width:2px;height:3px;background:var(--humo);border-radius:1px;transition:background .3s}
@@ -526,4 +528,103 @@ main section[id]{scroll-margin-top:72px}
   .moog__rail img{width:20px;height:20px}
   .moog__name{font-size:1.05rem}
   .keys{height:180px}
+}
+
+/* ===== Dossier técnico (dibuja dossier.js)
+   Un plano de luz: todo en trazo fino sobre negro, cada músico bajo su foco.
+   El borde del escenario lleva las tres franjas del logo. Elegir a alguien enciende lo suyo. */
+.dossier{padding:clamp(6rem,12vw,10rem) 0;background:radial-gradient(70% 50% at 50% 38%,rgba(238,240,243,.05),transparent 70%)}
+.dossier__head{display:grid;grid-template-columns:1fr 1fr;gap:1rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(2.5rem,5vw,4rem)}
+.dossier__head .h-display{margin:0}
+.dossier__lead{margin:0;font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.5;color:#d9dce1;max-width:40ch}
+@media (max-width:860px){.dossier__head{grid-template-columns:1fr}}
+
+.stage{margin:0 0 clamp(4rem,8vw,6rem)}
+.stage__scroll{overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(1.25rem,4vw,3rem));padding-inline:clamp(1.25rem,4vw,3rem)}
+.stage__scroll::-webkit-scrollbar{display:none}
+.stage__plot{min-width:780px;max-width:1120px;margin-inline:auto}
+.stage__plot svg{width:100%;height:auto;overflow:visible}
+.stage__cap{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;margin-top:1.25rem;color:var(--humo);font-size:var(--t-0)}
+
+/* trazos */
+.sp-stage{fill:none;stroke:var(--linea);stroke-width:1}
+.sp-edge,.sp-side{fill:var(--humo);font:500 13px var(--f)}
+.sp-public{fill:var(--luz);font:600 15px var(--f-display);letter-spacing:.02em}
+.sp-lip line{stroke-width:2.5}
+.sp-line{fill:#000;stroke:rgba(238,240,243,.55);stroke-width:1.4;stroke-linejoin:round}
+.sp-thin{stroke:rgba(238,240,243,.3);stroke-width:1}
+.sp-riser{fill:rgba(238,240,243,.025);stroke:rgba(238,240,243,.22);stroke-dasharray:4 5}
+.sp-mic{stroke:var(--luz)}
+.sp-mon{fill:var(--humo);font:600 11px var(--f-display)}
+.sp-power{fill:none;stroke:var(--humo);stroke-width:1.2;stroke-linejoin:round}
+.sp-small{fill:var(--humo);font:500 12px var(--f)}
+.sp-head{fill:#000;stroke:var(--luz);stroke-width:1.6}
+.sp-core{fill:var(--luz)}
+.sp-name{fill:var(--luz);font:600 15px var(--f-display)}
+.sp-role{fill:var(--humo);font:500 12px var(--f)}
+.sp-person{cursor:pointer}
+
+/* encender a un músico: lo suyo brilla en blanco, el resto se apaga */
+.sp-spot,.sp-gear,.sp-person,.dossier__rows li{transition:opacity .45s var(--ease)}
+.sp-spot{transition:opacity .45s var(--ease),transform .6s var(--ease);transform-box:fill-box;transform-origin:center}
+.dossier[data-sel] .sp-spot:not(.is-on),.dossier[data-sel] .sp-gear:not(.is-on),.dossier[data-sel] .sp-person:not(.is-on){opacity:.16}
+.dossier[data-sel] .sp-spot.is-on{transform:scale(1.25)}
+.sp-gear.is-on .sp-line,.sp-gear.is-on .sp-power{stroke:var(--luz);filter:drop-shadow(0 0 5px rgba(238,240,243,.7))}
+.sp-gear.is-on .sp-small,.sp-gear.is-on .sp-mon{fill:var(--luz)}
+.sp-person.is-on .sp-head{filter:drop-shadow(0 0 8px rgba(238,240,243,.9))}
+
+/* quién es quién: los seis nombres, como el menú */
+.stage__who{display:flex;flex-wrap:wrap;gap:.5rem clamp(1.25rem,3vw,2.5rem);margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--linea)}
+.stage__who button{background:none;border:0;padding:.3rem 0;cursor:pointer;text-align:left;font-family:var(--f-display);font-weight:600;font-size:var(--t-1);color:var(--humo);transition:color .25s}
+.stage__who small{display:block;font-family:var(--f);font-weight:500;font-size:.8rem;color:var(--humo);margin-top:.1rem}
+.stage__who button:hover,.stage__who button[aria-pressed="true"]{color:var(--luz)}
+.stage__who button[aria-pressed="true"]{text-decoration:underline;text-decoration-color:var(--ambar);text-decoration-thickness:2px;text-underline-offset:.45em}
+
+/* listas: filas finas como las de eventos privados */
+.dossier__grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2.5rem,6vw,6rem);align-items:start}
+.dossier__h3{font-family:var(--f-display);font-size:var(--t-2);font-weight:600;margin:0 0 1.25rem}
+.dossier__rows + .dossier__h3{margin-top:clamp(2.5rem,5vw,3.5rem)}
+.dossier__rows{list-style:none;margin:0;padding:0;font-size:var(--t-0)}
+.dossier__rows li{display:grid;grid-template-columns:2.6rem minmax(8rem,11rem) 1fr;gap:1rem;align-items:baseline;padding:.7rem 0;border-top:1px solid var(--linea)}
+.dossier__rows li:last-child{border-bottom:1px solid var(--linea)}
+.dossier__rows b{font-weight:600;color:var(--luz)}
+.dossier__rows span{color:var(--humo)}
+.dossier__rows .d-n{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;color:var(--humo)}
+.dossier__rows--needs li{grid-template-columns:minmax(7rem,9rem) 1fr}
+.dossier[data-sel] .dossier__rows [data-who]:not(.is-on){opacity:.25}
+.dossier__rows li.is-on .d-n{color:var(--luz)}
+.dossier__print{margin-top:2.5rem}
+@media (max-width:860px){.dossier__grid{grid-template-columns:1fr}}
+@media (max-width:520px){.dossier__rows li{grid-template-columns:2rem 1fr auto;gap:.1rem .8rem;padding:.6rem 0}.dossier__rows--mon li{grid-template-columns:2rem 1fr}.dossier__rows--mon li > span:last-child{grid-column:2}.dossier__rows--needs li{grid-template-columns:1fr}}
+.stage__swipe{display:none}
+@media (max-width:820px){.stage__swipe{display:inline}}
+@media (prefers-reduced-motion:reduce){.sp-spot,.sp-gear,.sp-person,.dossier__rows li{transition:none}}
+
+/* Guardar en PDF: solo el dossier, en negro sobre blanco */
+@media print{
+  .print-dossier body::before,.print-dossier body > *:not(main),.print-dossier main > *:not(#dossier),.print-dossier .dossier__print,.print-dossier .stage__who,.print-dossier .gate,.print-dossier .nav{display:none!important}
+  .print-dossier body{background:#fff;color:#000}
+  .print-dossier .dossier{padding:0;background:none}
+  .print-dossier .dossier__head{grid-template-columns:1fr;margin-bottom:1.5rem}
+  .print-dossier .h-display,.print-dossier .dossier__h3,.print-dossier .dossier__rows b{color:#000}
+  .print-dossier .dossier__lead,.print-dossier .stage__cap,.print-dossier .dossier__rows span{color:#333}
+  .print-dossier .dossier__rows li{border-color:#ccc}
+  .print-dossier .stage__scroll{overflow:visible;margin:0;padding:0}
+  .print-dossier .stage__plot{min-width:0}
+  .print-dossier .stage__hint,.print-dossier .stage__swipe{display:none}
+  .print-dossier .dossier__rows{font-size:10pt}
+  .print-dossier .dossier__rows li{grid-template-columns:2.2rem 7.5rem 1fr;gap:.6rem;padding:.38rem 0}
+  .print-dossier .dossier__rows--needs li{grid-template-columns:6rem 1fr}
+  .print-dossier .dossier__rows + .dossier__h3{margin-top:1.6rem}
+  .print-dossier .dossier__grid{gap:2rem}
+  .print-dossier .sp-spot{display:none}
+  .print-dossier .sp-stage{stroke:#999}
+  .print-dossier .sp-line,.print-dossier .sp-head{fill:#fff;stroke:#222}
+  .print-dossier .sp-thin,.print-dossier .sp-riser{stroke:#888}
+  .print-dossier .sp-riser{fill:#f6f6f6}
+  .print-dossier .sp-core,.print-dossier .sp-name,.print-dossier .sp-public{fill:#000}
+  .print-dossier .sp-small,.print-dossier .sp-role,.print-dossier .sp-edge,.print-dossier .sp-side,.print-dossier .sp-mon{fill:#444}
+  .print-dossier .sp-power{stroke:#000}
+  .print-dossier .dossier__grid{grid-template-columns:1fr 1fr;break-before:page}
+  .print-dossier *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
